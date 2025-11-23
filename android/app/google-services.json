@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "198099258926",
+    "project_id": "flutter-note-marsya",
+    "storage_bucket": "flutter-note-marsya.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:198099258926:android:379ae0c534faca035719bf",
+        "android_client_info": {
+          "package_name": "com.example.flutter_note_marsya"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCijB9Z19T1Z4mpHSbe9GEVzp7RUb8YjKk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
