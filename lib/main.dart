@@ -34,7 +34,7 @@ class MyApp extends StatelessWidget {
           seedColor: const Color.fromARGB(255, 192, 0, 121),
         ),
       ),
-      home: const NoteHomePage(),
+      home: NoteHomePage(),
     );
   }
 }

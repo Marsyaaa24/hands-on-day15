@@ -30,10 +30,7 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -72,4 +69,15 @@ class DefaultFirebaseOptions {
     storageBucket: 'flutter-note-marsya.firebasestorage.app',
     iosBundleId: 'com.example.flutterNoteMarsya',
   );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyDR6OkwFfw9h0tzt63RYHZqGGk9dpbDOVA',
+    appId: '1:198099258926:web:99c9734e8c3cb3fe5719bf',
+    messagingSenderId: '198099258926',
+    projectId: 'flutter-note-marsya',
+    authDomain: 'flutter-note-marsya.firebaseapp.com',
+    storageBucket: 'flutter-note-marsya.firebasestorage.app',
+    measurementId: 'G-WRGYKCNGS9',
+  );
+
 }

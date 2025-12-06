@@ -1,145 +1,71 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_note_marsya/db_helper.dart';
-import 'package:flutter_note_marsya/models/note_model.dart';
+import 'package:flutter_note_marsya/services/note_service.dart';
 
 class NoteEditorPage extends StatefulWidget {
-  final NoteModel? note;
+  final Map<String, dynamic>? note;
 
-  const NoteEditorPage({Key? key, this.note}) : super(key: key);
+  const NoteEditorPage({super.key, this.note});
 
   @override
   State<NoteEditorPage> createState() => _NoteEditorPageState();
 }
 
 class _NoteEditorPageState extends State<NoteEditorPage> {
-  final DbHelper dbHelper = DbHelper.instance;
+  final NoteService noteService = NoteService();
 
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _contentController = TextEditingController();
+  final _title = TextEditingController();
+  final _content = TextEditingController();
 
   @override
   void initState() {
     super.initState();
 
     if (widget.note != null) {
-      _titleController.text = widget.note!.title;
-      _contentController.text = widget.note!.content;
+      _title.text = widget.note!['title'];
+      _content.text = widget.note!['content'];
     }
   }
 
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _contentController.dispose();
-    super.dispose();
-  }
+  Future<void> _saveNote() async {
+    if (_formKey.currentState!.validate()) {
+      final title = _title.text;
+      final content = _content.text;
 
-  Future _saveNote() async {
-  if (_formKey.currentState!.validate()) {
-    final title = _titleController.text;
-    final content = _contentController.text;
-
-    // update note
-    if (widget.note != null) {
-      final updatedNote = NoteModel(
-        noteId: widget.note!.noteId,
-        title: title,
-        content: content,
-        createdAt: widget.note!.createdAt,
-        updatedAt: DateTime.now().toIso8601String(),
-        pinned: widget.note!.pinned,
-      );
-
-      final result = await dbHelper.updateItem(updatedNote);
-
-      print("Updating Note ID ${updatedNote.noteId}");
-
-      if (result > 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Note updated successfully!")),
-        );
+      if (widget.note == null) {
+        await noteService.addNote(title, content);
+      } else {
+        await noteService.updateNote(widget.note!['id'], title, content);
       }
 
       Navigator.pop(context, true);
-      return;
     }
-
-    // insert note
-    final result = await dbHelper.insertItem(
-      NoteModel(
-        noteId: null,
-        title: title,
-        content: content,
-        createdAt: DateTime.now().toIso8601String(),
-        updatedAt: DateTime.now().toIso8601String(),
-        pinned: false,
-      ),
-    );
-
-    print("Saving note - Title: $title, Content: $content, Id: $result");
-
-    if (result > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Note Saved successfully!"),
-          backgroundColor: Color.fromARGB(255, 228, 0, 156),
-        ),
-      );
-    }
-
-    Navigator.pop(context, result);
   }
-}
 
-
-  void _cancelNote() {
-    if (_titleController.text.isNotEmpty ||
-        _contentController.text.isNotEmpty) {
-      showDialog(
-        context: context, 
-        builder: (context) => AlertDialog(
-          title: const Text('Discard changes'),
-          content: const Text('You have unsaved changes. do you want to discard them?',),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Stay'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.pop(context);
-              },
-              child: const Text('Discard'),
-            ),
-          ],
-        ),
-      );
-    } else {
-      Navigator.pop(context);
-    }
+  void _cancel() {
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final isEdit = widget.note != null;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.note == null ? 'New note' : 'Edit Note'),
+        title: Text(isEdit ? 'Edit Note' : 'New Note'),
         elevation: 0,
       ),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextFormField(
-                controller: _titleController,
+                controller: _title,
                 decoration: const InputDecoration(
                   labelText: 'Title',
-                  hintText: 'Enter note Title',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(16)),
                   ),
@@ -147,63 +73,56 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter a title';
+                    return "Please enter a title";
                   }
                   return null;
                 },
-                textCapitalization: TextCapitalization.words,
               ),
+
               const SizedBox(height: 16),
+
               TextFormField(
-                controller: _contentController,
+                controller: _content,
                 decoration: const InputDecoration(
                   labelText: 'Content',
-                  hintText: 'Enter note content',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(16)),
                   ),
-                  alignLabelWithHint: true,
                 ),
-                maxLines: 15,
-                minLines: 10,
+                maxLines: 10,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter content';
+                    return "Please enter content";
                   }
                   return null;
                 },
-                textCapitalization: TextCapitalization.sentences,
               ),
+
               const SizedBox(height: 24),
+
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: _cancelNote, 
+                      onPressed: _cancel,
                       icon: const Icon(Icons.cancel),
-                      label: const Text('Cancel'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
+                      label: const Text("Cancel"),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: _saveNote,
-                      icon: const Icon(Icons.save), 
-                      label: Text(widget.note == null ? 'Save' : 'Update'),
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
+                      icon: const Icon(Icons.save),
+                      label: Text(isEdit ? "Update" : "Save"),
                     ),
                   ),
                 ],
-              ),
+              )
             ],
           ),
-        )
-      )
+        ),
+      ),
     );
   }
 }
